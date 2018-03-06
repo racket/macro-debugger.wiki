@@ -1,4 +1,4 @@
-# An algebra for macro hiding
+# An algebra for visible terms
 
 (Below I use brackets (`[]`) both for lists and for quasiquotation of terms.
 The meaning should usually be clear from context.)
@@ -71,10 +71,10 @@ What if the rename (`e to e'`) involves armed terms? We can't go searching withi
 
 Unfortunately, this doesn't work either. The arm and disarm may cancel, but together they still propagate back a search for a term that doesn't occur in the base term. Consider this example:
 
-    seek e^s Disarm( [<(f^s e^s)^s>] to [(f^s e^s)^s],
-               AddScope( [<(f e)>] to [<(f^s e^s)^s>],
-                 Arm( [(f e)] to [<(f e)>],
-                   Term( [(m e)] ))))
+    seek e^s Disarm  ( [<(f^s e^s)^s>] to [(f^s e^s)^s],
+             AddScope( [<(f e)>] to [<(f^s e^s)^s>],
+             Arm     ( [(f e)] to [<(f e)>],
+             Term    ( [(m e)] ))))
 
 This time we can't fix the problem by eagerly narrowing the search, because of the armed intermediate term. Instead, we need to delay the narrowing obligation incurred by `Disarm` until it can be discharged by `Arm`. (We need to apply the delayed narrowing immediately after the `Arm`, not immediately before the `Term`. What if there were a renaming between them? Need to narrow to search the renaming.)
 
@@ -98,5 +98,8 @@ Here's an example with nested arming:
             Term    ( [(m e)] ))))))
 
 ## Attempt 3
+
+    seek : Term -> VT -> [Path] -> Maybe Path
+    -- the third argument is a stack of delayed narrowings
 
 ...
