@@ -47,17 +47,17 @@ identical to a subterm of `eH`, because lambda adds a scope to its
 body. But we still want to show it, if it originated as a subterm of
 eH.
 
-                                                                         eS => _
-                                                                        ---------
-                                                                           ...
-                                                                       -----------
-                          rename xs to xs^s   rename body to body^s    body^s => _
-                          --------------------------------------------------------
-                                           (lambda xs . body) => _
-                                           -----------------------
-                                                     ...
-                                                  ---------
-        eH -> eH'                                 eH' => _
+                                                                  eS => _
+                                                                 ---------
+                                                                    ...
+                                                                -----------
+                          rename(xs to xs^s; body to body^s)    body^s => _
+                          -------------------------------------------------
+                                        (lambda xs . body) => _
+                                        -----------------------
+                                                  ...
+                                               ---------
+        eH -> eH'                              eH' => _
         ---------------------------------------------------
                                 eH => _
 
