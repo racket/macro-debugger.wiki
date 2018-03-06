@@ -47,6 +47,20 @@ identical to a subterm of `eH`, because lambda adds a scope to its
 body. But we still want to show it, if it originated as a subterm of
 eH.
 
+                                                                        eS^s => _
+                                                                       -----------
+                                                                           ...
+                                                                       -----------
+                          rename xs to xs^s   rename body to body^s    body^s => _
+                          --------------------------------------------------------
+                                           (lambda xs . body) => _
+                                           -----------------------
+                                                     ...
+                                                  ---------
+        eH -> eH'                                 eH' => _
+        ---------------------------------------------------
+                                eH => _
+
 We could keep the same representation and update subterm that got the
 scope added. But, it's also possible that the term evades the new
 scope (??). So it would be best to keep the old term
