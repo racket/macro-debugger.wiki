@@ -27,15 +27,17 @@ macro expansion that update our notion of what to look for.
     | Disarm(Term to Term, Term)
     | ... -- whatever else is needed
 
-The base case just searches within a term. This variant could be
-optimized as a hash table.
-
 ## Attempt 1
 
     seek : Term -> VT -> Maybe Path
 
+The base case just searches within a term. This variant could be
+optimized as a hash table.
+
     seek eS Term(eH) = return path    when eS occurs in eS at path
                      = fail           otherwise
+
+The `AddScope` case combines the path of `eS` within the renaming's new part with the path of the renaming's old part within the parent `vt`.
 
     seek eS AddScope(e to e', vt)
       = do { path1 <- seek eS Term(e')
@@ -43,11 +45,11 @@ optimized as a hash table.
              return path2 ++ path1 }
         `disj` (seek eS vt)
 
-Alas, the `AddScope` case is no good. It might be the case that the renamed term is "bigger than" (ie is not a subterm of) the visible term in `vt`---causing `path2 <- seek e' vt` to fail---but the subterm of `e'` corresponding to `eS` *is* a subterm of `vt`. For example: `seek [e] AddScope([(x eS)] to [(x^s e^s)^s], term([(m e)])`.
+Alas, this is wrong. It might be the case that the renamed term is "bigger than" (ie is not a subterm of) the visible term in `vt`---causing `path2 <- seek e' vt` to fail---but the subterm of `e'` corresponding to `eS` *is* a subterm of `vt`. For example: `seek [e] AddScope([(x eS)] to [(x^s e^s)^s], term([(m e)])`.
 
 ## Attempt 2
 
-We fix the `AddScope` case by narrowing the term to search for in the parent `vt`.
+We fix the `AddScope` case by narrowing the term to search for in the parent `vt`:
 
     seek eS AddScope(e to e', vt)
       = do { path1 <- seek eS Term(e')
@@ -103,3 +105,17 @@ Here's an example with nested arming:
     -- the third argument is a stack of delayed narrowings
 
 ...
+
+## Attempt 4
+
+I think that handles the "up the tree" cases. What about the "down the tree" cases? For example, suppose the following tree occurs in a hidden context:
+
+          ...                  ...
+       ---------            ---------
+       e1 => e1'            e2 => e2'
+      --------------------------------
+      (#%app e1 e2) => (#%app e1' e2')
+
+In particular, need to handle
+- joining results of independent sub-expansions
+- addition of syntax (the `#%app` form) around sub-expansion results
