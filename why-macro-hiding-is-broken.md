@@ -55,12 +55,12 @@ could just add the new subterms to the table.
 
 ## Pre-expansion and re-expansion
 
-        eH -> _                          eS => _
-        -------                          -------
-          ...                               ...
-       ---------                        ---------
-       e1 => e1'        e2 = f(e1')      e2 => _
-       ------------------------------------------
+        eH -> _                        eS => _
+        -------                        -------
+          ...                            ...
+       ---------                       -------
+       e1 => e1'      e2 = f(e1')      e2 => _
+       ----------------------------------------
                         e0 => _
 
 Since in a way the "out of the ordinary" part is the first expansion
@@ -125,7 +125,7 @@ Consider the following partial expansion of `(m1 eS)`:
     (m1 e) -> (lambda (x) <(f e)>) -> (#%plain-lambda (x^s) <(f^s e^s)>^s)
 
 Suppose we want to hide `m1`. Then `e` should be considered a visible
-subterm. If we try try to track the visible subterms eagerly, though,
+subterm. If we try to track the visible subterms eagerly, though,
 we have to update `e` to `e^s`, but the renaming the macro stepper
 receives from `#%plain-lambda` is `<(f e)>` to `<(f^s e^s)>^s`.
 
