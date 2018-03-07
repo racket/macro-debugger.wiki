@@ -118,4 +118,5 @@ I think that handles the "up the tree" cases. What about the "down the tree" cas
 
 In particular, need to handle
 - joining results of independent sub-expansions
-- addition of syntax (the `#%app` form) around sub-expansion results
+- addition of syntax (the `#%app` form) around sub-expansion results --- or maybe not, if the updates were
+  done in the context of the original hidden term to begin with (??)
