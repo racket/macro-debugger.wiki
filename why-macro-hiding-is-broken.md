@@ -1,5 +1,9 @@
 # The seek problem
 
+This page describes the main problem that macro hiding tries to solve.
+The description is organized as a sequence of increasingly difficult
+situations that macro hiding must deal with.
+
 (In the expansion trees below, I write `->` for a single macro step and
 `=>` to mean "expands to" (but note it might be partial expansion if
 there is a stop list). I write `_` for terms I don't care to name. The
@@ -8,15 +12,7 @@ lift targets and so on.)
 
 ## Normal expansion
 
-Suppose `eH` is a use of an opaque macro. That is, we want to hide the
-expansion of `eH`, but we want to show the expansions of the visible
-subterms of `eH`. In particular, when we get to `eS`, we need to check
- - whether `eS` is a visible subterm of `eH`, and if so
- - where in `eH` it occurred (so we can update that part of `eH` with
-   subsequent expansion steps)
-
-That is the seek problem.
-
+Suppose `eH` is a use of an opaque macro whose expansion looks like the following:
 
                           eS => _
                           -------
@@ -26,9 +22,18 @@ That is the seek problem.
         --------------------------
                   eH => _
 
+By "opaque macro" I mean that we want to hide the
+expansion of `eH`, but we want to show the expansions of the visible
+subterms of `eH`. In particular, when we get to `eS`, we need to check
+ - whether `eS` is a visible subterm of `eH`, and if so
+ - where in `eH` it occurred (so we can update that part of `eH` with
+   subsequent expansion steps)
+
+That is the seek problem.
+
 At this point, one solution is just to remember `eH`, and go looking for
-`eS` in `eH` and calculate the path during the search. (If `eH` is large
-then repeatedly searching through it might be slow, though.)
+`eS` as a subterm in `eH` and calculate the path during the search. (If `eH` is 
+large then repeatedly searching through it might be slow, though.)
 
 ## Macro hiding is intensional, not extensional
 
@@ -42,10 +47,8 @@ is not a syntax object but an evolutionary chain of syntax objects.
 
 ## Scopes (or marks and renames, originally)
 
-If `eS` occurs under a lambda with respect to `eH'`, it cannot possibly be
-identical to a subterm of `eH`, because lambda adds a scope to its
-body. But we still want to show it, if it originated as a subterm of
-eH.
+Consider the case where `eH`'s macro wraps a sub-term in a `lambda` (or 
+other binding form), such as in the following expansion tree:
 
                                                                   eS => _
                                                                  ---------
@@ -61,13 +64,21 @@ eH.
         ---------------------------------------------------
                                 eH => _
 
+If `eS` occurs under a lambda with respect to `eH'`, it cannot possibly be
+identical to a subterm of `eH`, because lambda adds a scope to its
+body. But we still want to show it, if it originated as a subterm of
+eH.
+
 We could keep the same representation and update subterm that got the
 scope added. But, it's also possible that the term evades the new
-scope (??). So it would be best to keep the old term
-around too. A hash mapping subterms to paths would be one solution; we
-could just add the new subterms to the table.
+scope (if the expression is duplicated, for example). So it would be best to
+keep the old term around too. A hash mapping subterms to paths would be one
+solution; when a scope is applied, we just add the new subterms to the table.
 
 ## Pre-expansion and re-expansion
+
+Consider a macro (or primitive form) that calls `local-expand`. Its expansion tree 
+would look something like the following:
 
         eH -> _                        eS => _
         -------                        -------
@@ -102,8 +113,8 @@ module, for example.
    state" to the second tree (whatever that means)
 
 This generally makes it infeasible to show the f transformation as a
-step. It also means that "hiding state" must flow down the tree too,
-rather than only up.
+step. It also means that "hiding state" must flow down (rootward) the tree too,
+rather than only up (leafward).
 
 IIRC, the macro stepper currently does (2) if the `e0` expansion is in
 hidden mode (either because e0 is an opaque macro or because we're
@@ -111,8 +122,8 @@ already in hidden mode when we get to `e0` and `e0` is not a visible
 subterm) and (1) in visible mode.
 
 The macro stepper currently represents the "hiding state" (really, the
-visible subterms) in two different ways. Going "up" the tree it's
-represented as a hash mapping syntax objects to paths. Going "down"
+visible subterms) in two different ways. Going "up" (leafward) the tree it is
+represented as a hash mapping syntax objects to paths. Going "down" (rootward)
 the tree, the reasons for needing multiple terms at a particular path
 no longer applies, and the mapping to paths must be updated on the way
 down as (visible) primitive syntactic forms place expansion results in
